@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Dokumen - Cendekia Aksara</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { max-width: 700px; width: 100%; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        h1 { color: #003366; text-align: center; }
+        .hidden { display: none !important; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; color: #fff; background-color: #005a9c; font-weight: 600; cursor: pointer; }
+        .btn:disabled { background-color: #6c757d; }
+        #result-area { margin-top: 20px; padding: 15px; background-color: #e9f5ff; border-radius: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generator Dokumen Otomatis</h1>
+        <form id="doc-form">
+            <div class="form-group"><label for="dibuat_oleh">Nama Anda (Staf)</label><input type="text" id="dibuat_oleh" name="dibuat_oleh" required></div>
+            <hr>
+            <p style="text-align:center; font-weight:600;">Isi Detail Surat</p>
+            <div class="form-group"><label for="penerima">Penerima Surat (Kepada Yth.)</label><input type="text" id="penerima" name="penerima" required></div>
+            <div class="form-group"><label for="perihal">Perihal</label><input type="text" id="perihal" name="perihal" required></div>
+            <div class="form-group"><label for="nama_acara">Nama Acara (jika ada)</label><input type="text" id="nama_acara" name="nama_acara"></div>
+            <div class="form-group"><label for="isi_surat">Isi Surat (paragraf utama)</label><textarea id="isi_surat" name="isi_surat" rows="6" required></textarea></div>
+            <button type="submit" class="btn">Buat Surat PDF</button>
+        </form>
+        <div id="result-area" class="hidden"></div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyjMCT3uj48ToQuRT_kpKWO4wnQSXEJPCD-mbkg7BPTrNxGMqeUrmYP-M1N_JmVKD9A/exec';
+    const docForm = document.getElementById('doc-form');
+    const resultArea = document.getElementById('result-area');
+
+    docForm.onsubmit = e => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button');
+        btn.disabled = true; btn.textContent = "Membuat Dokumen...";
+        resultArea.classList.add('hidden');
+
+        const formData = new FormData(docForm);
+
+        fetch(WEB_APP_URL, { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                resultArea.innerHTML = `
+                    <p><strong>Dokumen PDF Berhasil Dibuat!</strong></p>
+                    <a href="${data.pdfUrl}" target="_blank" class="btn" style="background-color: #28a745; display: inline-block; width: auto;">Buka / Unduh PDF</a>
+                    <p style="font-size:0.8em; margin-top:10px;">Surat juga telah dicatat dalam Log.</p>
+                `;
+                resultArea.classList.remove('hidden');
+                docForm.reset();
+            } else {
+                alert(`Gagal membuat dokumen: ${data.message}`);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Terjadi kesalahan. Periksa konsol untuk detail.");
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = "Buat Surat PDF";
+        });
+    };
+});
+</script>
+</body>
+</html>
